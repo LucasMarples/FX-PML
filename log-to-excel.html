@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FX-PML Log to Excel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #18202f;
+      --muted: #5d6678;
+      --line: #d9dfeb;
+      --accent: #176b87;
+      --accent-strong: #0f5369;
+      --warn: #9b5c00;
+      --bad: #b42318;
+      --good: #137333;
+      font-family: Segoe UI, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    main {
+      width: min(1480px, calc(100vw - 32px));
+      margin: 24px auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 14px 32px rgba(22, 32, 48, 0.08);
+    }
+
+    .paste-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.1fr);
+      gap: 16px;
+    }
+
+    .section {
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 410px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      line-height: 1.35;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      color: var(--ink);
+      background: #fbfcff;
+    }
+
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid rgba(23, 107, 135, 0.25);
+      outline-offset: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      min-height: 36px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 650;
+    }
+
+    button.primary:hover {
+      background: var(--accent-strong);
+    }
+
+    button:hover {
+      border-color: #aeb8c9;
+    }
+
+    .status {
+      margin-left: auto;
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status.good {
+      color: var(--good);
+    }
+
+    .status.warn {
+      color: var(--warn);
+    }
+
+    .status.bad {
+      color: var(--bad);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      max-height: 520px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: right;
+      white-space: nowrap;
+      background: #ffffff;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #eef3f8;
+      font-weight: 700;
+      color: #263043;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      min-width: 250px;
+    }
+
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      box-shadow: 1px 0 0 var(--line);
+    }
+
+    th:first-child {
+      z-index: 3;
+      background: #eef3f8;
+    }
+
+    td:first-child {
+      background: #ffffff;
+    }
+
+    th.actions,
+    td.actions {
+      min-width: 196px;
+      text-align: center;
+    }
+
+    button.icon {
+      min-height: 28px;
+      min-width: 32px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    button.icon:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .cell-input {
+      width: 100%;
+      min-width: 86px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: right;
+      padding: 4px 5px;
+    }
+
+    td:first-child .cell-input {
+      min-width: 230px;
+      text-align: left;
+    }
+
+    .cell-input[data-edit-key="notes"] {
+      min-width: 220px;
+      text-align: left;
+    }
+
+    .cell-input:hover {
+      border-color: #c8d1df;
+      background: #ffffff;
+    }
+
+    .cell-input:focus {
+      outline: 3px solid rgba(23, 107, 135, 0.18);
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    tbody tr:hover td {
+      background: #f8fbfd;
+    }
+
+    tbody tr:hover td:first-child {
+      background: #f8fbfd;
+    }
+
+    .empty {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      border: 1px dashed #b8c2d4;
+      border-radius: 6px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .issues {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid #efd19b;
+      border-radius: 6px;
+      background: #fff8ea;
+      color: #634200;
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .issues strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(14, 22, 34, 0.46);
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(980px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      display: grid;
+      grid-template-rows: auto minmax(220px, 1fr) auto;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(15, 24, 38, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    #sourceText {
+      min-height: 340px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 980px) {
+      main {
+        width: min(100vw - 20px, 1480px);
+        margin: 12px auto;
+      }
+
+      header,
+      .paste-grid {
+        display: block;
+      }
+
+      .panel + .panel {
+        margin-top: 12px;
+      }
+
+      .status {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>FX-PML Log to Excel</h1>
+        <div class="subhead">Paste one or more solver logs, append parsed rows, then copy the tab-separated table into Excel.</div>
+      </div>
+    </header>
+
+    <div class="paste-grid">
+      <section class="panel section">
+        <label for="logInput">Log input</label>
+        <textarea id="logInput" spellcheck="false" placeholder="Paste FX-PML log text here..."></textarea>
+        <div class="toolbar">
+          <button class="primary" id="parseAppend" type="button">Parse and append</button>
+          <button id="parseReplace" type="button">Parse and replace</button>
+          <button id="clearInput" type="button">Clear input</button>
+          <span id="status" class="status"></span>
+        </div>
+        <div class="small">
+          Multiple runs can be pasted together. Each row starts from a source-input line and keeps the column order shown in the output table.
+        </div>
+      </section>
+
+      <section class="panel section">
+        <label>Excel output</label>
+        <div id="emptyState" class="empty">Parsed rows will appear here.</div>
+        <div id="tableWrap" class="table-wrap" hidden>
+          <table id="resultTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="copyTable" type="button">Copy table</button>
+          <button id="copyNoHeader" type="button">Copy rows only</button>
+          <button id="downloadCsv" type="button">Download CSV</button>
+          <button id="importAppend" type="button">Import CSV</button>
+          <button id="importReplace" type="button">Replace from CSV</button>
+          <button id="clearRows" type="button">Clear rows</button>
+        </div>
+        <input id="csvInput" type="file" accept=".csv,text/csv" hidden>
+        <div id="issues" class="issues"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="sourceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="sourceTitle" class="modal-title">Source log</div>
+          <div id="sourceSubtitle" class="small"></div>
+        </div>
+        <button id="closeSource" type="button">Close</button>
+      </div>
+      <textarea id="sourceText" readonly spellcheck="false"></textarea>
+      <div class="toolbar">
+        <button class="primary" id="copySource" type="button">Copy source</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const columns = [
+      { key: "name", label: "Name" },
+      { key: "processTempF", label: "Process T (F)", importLabels: ["Input T (F)"] },
+      { key: "processPressurePsig", label: "Process P (psig)", importLabels: ["Input P (psig)"] },
+      { key: "dropDiameterIn", label: "Drop Diameter (in)" },
+      { key: "texpF", label: "Texp (F)" },
+      { key: "vexpFps", label: "Vexp (ft/s)" },
+      { key: "liquidFraction", label: "Liquid Fraction" },
+      { key: "vaporFraction", label: "Vapor Fraction" },
+      { key: "totalMdotLbHr", label: "Total Mdot (lb/hr)" },
+      { key: "mdotLiquidLbHr", label: "Mdot Liquid (lb/hr)" },
+      { key: "rainoutLbHr", label: "Rainout (lb/hr)" },
+      { key: "mdotFlashLbHr", label: "Mdot Flash (lb/hr)" },
+      { key: "mdotAerosolLbHr", label: "Mdot Aerosol (lb/hr)" },
+      { key: "notes", label: "Notes", type: "text" }
+    ];
+
+    const numberPattern = "([-+]?\\d*\\.?\\d+(?:[Ee][-+]?\\d+)?)";
+    const storageKey = "fxPmlLogToExcelState.v1";
+    let rows = [];
+    let issues = [];
+    let importMode = "append";
+
+    const input = document.getElementById("logInput");
+    const statusEl = document.getElementById("status");
+    const emptyState = document.getElementById("emptyState");
+    const tableWrap = document.getElementById("tableWrap");
+    const table = document.getElementById("resultTable");
+    const issuesEl = document.getElementById("issues");
+    const csvInput = document.getElementById("csvInput");
+    const sourceModal = document.getElementById("sourceModal");
+    const sourceSubtitle = document.getElementById("sourceSubtitle");
+    const sourceText = document.getElementById("sourceText");
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        input.value = typeof saved.input === "string" ? saved.input : "";
+        rows = Array.isArray(saved.rows) ? saved.rows.map(normalizeRow) : [];
+      } catch {
+        input.value = "";
+        rows = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ input: input.value, rows }));
+      } catch {
+        setStatus("Browser storage is full or unavailable.", "warn");
+      }
+    }
+
+    function normalizeRow(row) {
+      const normalized = {};
+      for (const column of columns) {
+        const value =
+          row?.[column.key] ??
+          (column.key === "processTempF" ? row?.inputTempF : undefined) ??
+          (column.key === "processPressurePsig" ? row?.inputPressurePsig : undefined);
+        normalized[column.key] = isTextColumn(column.key) ? (value ?? "") : (toNumberOrNull(value) ?? 0);
+      }
+      const oldNameMatch = String(normalized.name).match(/^(.*) - ([-+]?\d*\.?\d+(?:[Ee][-+]?\d+)?) psig - (.*)$/i);
+      if (oldNameMatch) {
+        if (normalized.processPressurePsig == null) {
+          normalized.processPressurePsig = toNumberOrNull(oldNameMatch[2]);
+        }
+        normalized.name = `${oldNameMatch[1]} - ${oldNameMatch[3]}`;
+      }
+      normalized.sourceLog = typeof row?.sourceLog === "string" ? row.sourceLog : "";
+      return recalculateDerivedFields(normalized);
+    }
+
+    function toNumberOrNull(value) {
+      if (value === "" || value == null) return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function isTextColumn(key) {
+      return columns.some(column => column.key === key && (column.type === "text" || column.key === "name"));
+    }
+
+    function recalculateDerivedFields(row) {
+      const liquidFraction = toNumberOrNull(row.liquidFraction) ?? 0;
+      const totalMdot = toNumberOrNull(row.totalMdotLbHr) ?? 0;
+      row.liquidFraction = liquidFraction;
+      row.vaporFraction = 1 - liquidFraction;
+      row.mdotFlashLbHr = totalMdot * row.vaporFraction;
+      return row;
+    }
+
+    function matchNumber(text, pattern, flags = "i") {
+      const match = text.match(new RegExp(pattern, flags));
+      return match ? Number(match[1]) : null;
+    }
+
+    function matchText(text, pattern, flags = "i") {
+      const match = text.match(new RegExp(pattern, flags));
+      return match ? match[1].trim() : "";
+    }
+
+    function findLastTextBefore(text, endIndex, pattern) {
+      const re = new RegExp(pattern, "ig");
+      let found = "";
+      let match;
+      const slice = text.slice(0, endIndex);
+      while ((match = re.exec(slice)) !== null) {
+        found = match[1].trim();
+      }
+      return found;
+    }
+
+    function lbSecToLbHr(value) {
+      return value == null || Number.isNaN(value) ? null : value * 3600;
+    }
+
+    function kelvinToF(value) {
+      return value == null || Number.isNaN(value) ? null : (value - 273.15) * 9 / 5 + 32;
+    }
+
+    function mpsToFps(value) {
+      return value == null || Number.isNaN(value) ? null : value * 3.280839895;
+    }
+
+    function formatValue(value) {
+      if (value == null || Number.isNaN(value)) return "";
+      if (!Number.isFinite(value)) return String(value);
+      if (Number.isInteger(value)) return String(value);
+      const rounded = Number(value.toPrecision(15));
+      return String(rounded);
+    }
+
+    function getParentheticalLbPerSec(text, label) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(escaped + ":\\s*" + numberPattern + "\\s*kg\\/s\\s*\\(" + numberPattern + "\\s*lb\\/s\\)", "i");
+      const match = text.match(re);
+      return match ? Number(match[2]) : null;
+    }
+
+    function splitRuns(text) {
+      const starts = [];
+      const sourceRe = /DischargeSolver:\s*Source\s+'[^']+'\s+inputs:/ig;
+      let match;
+      while ((match = sourceRe.exec(text)) !== null) {
+        starts.push(match.index);
+      }
+
+      if (!starts.length) {
+        return text.trim() ? [{ text, start: 0 }] : [];
+      }
+
+      return starts.map((start, index) => {
+        const next = starts[index + 1] ?? text.length;
+        const previousLineStart = text.lastIndexOf("\n", start - 1);
+        const segmentStart = previousLineStart >= 0 ? previousLineStart + 1 : start;
+        return { text: text.slice(segmentStart, next), start };
+      });
+    }
+
+    function parseRun(run, allText, index) {
+      const text = run.text;
+      const previousChemical = findLastTextBefore(allText, run.start, "ChemicalFactory:\\s*Resolving chemical by name:\\s*([^\\r\\n]+)");
+      const chemical =
+        matchText(text, "LiquidDischarge:\\s*Chemical:\\s*([^\\r\\n]+)") ||
+        matchText(text, "Source\\s+'[^']+'\\s+material\\s+'([^']+)'") ||
+        previousChemical ||
+        "Unknown chemical";
+
+      const pressurePsig = matchNumber(text, "inputs:\\s*P=" + numberPattern + "\\s*psig");
+      const processTempF = matchNumber(text, "inputs:[^\\r\\n]*T=" + numberPattern + "\\s*F");
+      const elevationFt = matchNumber(text, "Starting elevation:[^\\r\\n]*\\(" + numberPattern + "\\s*ft\\)");
+      const dropM =
+        matchNumber(text, "Atomization result:\\s*DDE=" + numberPattern + "\\s*m") ??
+        matchNumber(text, "Drop Diameter after Expansion:\\s*" + numberPattern + "\\s*m");
+      const texpF =
+        matchNumber(text, "Temperature after Expansion:[^\\r\\n]*\\(" + numberPattern + "\\s*(?:degF|\\u00B0F|F)\\)") ??
+        kelvinToF(matchNumber(text, "Pseudo-Source Temperature:\\s*" + numberPattern + "\\s*K"));
+      const vexpFps =
+        matchNumber(text, "Velocity after Expansion:[^\\r\\n]*\\(" + numberPattern + "\\s*ft\\/s\\)") ??
+        mpsToFps(matchNumber(text, "Pseudo-Source Velocity:\\s*" + numberPattern + "\\s*m\\/s"));
+
+      const parsedVaporFraction =
+        matchNumber(text, "Flash Fraction:\\s*" + numberPattern) ??
+        matchNumber(text, "Expanded-State Quality:\\s*" + numberPattern) ??
+        matchNumber(text, "Gas Volume Fraction after Expansion:\\s*" + numberPattern);
+      const liquidFraction = parsedVaporFraction == null ? null : 1 - parsedVaporFraction;
+
+      const totalLbSec =
+        getParentheticalLbPerSec(text, "Discharge Rate") ??
+        getParentheticalLbPerSec(text, "Total Mass Flow Rate");
+      const liquidLbSec =
+        getParentheticalLbPerSec(text, "Liquid Mass Flow Rate after Expansion") ??
+        getParentheticalLbPerSec(text, "Liquid Mass Flow Rate at Orifice");
+      const rainoutLbSec =
+        getParentheticalLbPerSec(text, "Rainout Rate") ??
+        getParentheticalLbPerSec(text, "Mass Flow Rate to Pool");
+      const flashLbSec =
+        getParentheticalLbPerSec(text, "Flash Rate") ??
+        getParentheticalLbPerSec(text, "Gas Mass Flow Rate after Expansion") ??
+        getParentheticalLbPerSec(text, "Gas Mass Flow Rate at Orifice");
+      const aerosolLbSec =
+        getParentheticalLbPerSec(text, "Aerosol Rate") ??
+        getParentheticalLbPerSec(text, "Aerosol Mass Flow Rate to Entrainment");
+
+      const elevationText = elevationFt == null ? "unknown ft" : `${formatValue(elevationFt)} ft`;
+      const row = {
+        name: `${chemical} - ${elevationText}`,
+        processTempF,
+        processPressurePsig: pressurePsig,
+        dropDiameterIn: dropM == null ? null : dropM * 39.3700787402,
+        texpF,
+        vexpFps,
+        liquidFraction,
+        vaporFraction: parsedVaporFraction,
+        totalMdotLbHr: lbSecToLbHr(totalLbSec),
+        mdotLiquidLbHr: lbSecToLbHr(liquidLbSec),
+        rainoutLbHr: lbSecToLbHr(rainoutLbSec),
+        mdotFlashLbHr: lbSecToLbHr(flashLbSec),
+        mdotAerosolLbHr: lbSecToLbHr(aerosolLbSec),
+        notes: "",
+        sourceLog: text.trim()
+      };
+
+      for (const column of columns) {
+        if (!isTextColumn(column.key) && (row[column.key] == null || Number.isNaN(row[column.key]))) {
+          row[column.key] = 0;
+        }
+      }
+      recalculateDerivedFields(row);
+
+      const missing = columns
+        .filter(column => !isTextColumn(column.key) && (row[column.key] == null || Number.isNaN(row[column.key])))
+        .map(column => column.label);
+      if (missing.length) {
+        issues.push(`Row ${rows.length + index + 1}: missing ${missing.join(", ")}.`);
+      }
+
+      return row;
+    }
+
+    function parseInput(replace) {
+      const text = input.value.trim();
+      clearStatus();
+      if (!text) {
+        setStatus("Paste a log first.", "warn");
+        return;
+      }
+
+      if (replace) {
+        rows = [];
+        issues = [];
+      }
+
+      const runs = splitRuns(text);
+      if (!runs.length) {
+        setStatus("No source-input blocks found.", "warn");
+        return;
+      }
+
+      const newRows = runs.map((run, index) => parseRun(run, text, index));
+      rows.push(...newRows);
+      render();
+      setStatus(`${newRows.length} row${newRows.length === 1 ? "" : "s"} parsed.`, "good");
+    }
+
+    function render() {
+      table.querySelector("thead").innerHTML = `<tr>${columns.map(column => `<th>${column.label}</th>`).join("")}<th class="actions">Actions</th></tr>`;
+      table.querySelector("tbody").innerHTML = rows.map((row, index) => {
+        return `<tr>${columns.map(column => {
+          const raw = row[column.key];
+          const value = typeof raw === "number" ? formatValue(raw) : raw;
+          return `<td><input class="cell-input" data-edit-row="${index}" data-edit-key="${column.key}" value="${escapeHtml(value ?? "")}" aria-label="${escapeHtml(column.label)}"></td>`;
+        }).join("")}<td class="actions">
+          <button class="icon" data-move-row="${index}" data-direction="-1" type="button" ${index === 0 ? "disabled" : ""} title="Move row up">Up</button>
+          <button class="icon" data-move-row="${index}" data-direction="1" type="button" ${index === rows.length - 1 ? "disabled" : ""} title="Move row down">Down</button>
+          <button class="icon" data-source-row="${index}" type="button" ${row.sourceLog ? "" : "disabled"} title="View source log">Source</button>
+          <button class="icon" data-remove-row="${index}" type="button" title="Remove row">Remove</button>
+        </td></tr>`;
+      }).join("");
+
+      emptyState.hidden = rows.length > 0;
+      tableWrap.hidden = rows.length === 0;
+      renderIssues();
+      saveState();
+    }
+
+    function renderIssues() {
+      if (!issues.length) {
+        issuesEl.style.display = "none";
+        issuesEl.innerHTML = "";
+        return;
+      }
+      issuesEl.style.display = "block";
+      issuesEl.innerHTML = `<strong>Review parsed rows</strong>${issues.map(escapeHtml).join("<br>")}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toTsv(includeHeader) {
+      const lines = [];
+      if (includeHeader) lines.push(columns.map(column => column.label).join("\t"));
+      for (const row of rows) {
+        lines.push(columns.map(column => {
+          const raw = row[column.key];
+          return typeof raw === "number"
+            ? formatValue(raw)
+            : (raw ?? "");
+        }).join("\t"));
+      }
+      return lines.join("\n");
+    }
+
+    function toCsv() {
+      const csvEscape = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const lines = [[...columns.map(column => column.label), "Source Log"].map(csvEscape).join(",")];
+      for (const row of rows) {
+        const values = columns.map(column => {
+          const raw = row[column.key];
+          const value = typeof raw === "number"
+            ? formatValue(raw)
+            : raw;
+          return value;
+        });
+        values.push(row.sourceLog ?? "");
+        lines.push(values.map(csvEscape).join(","));
+      }
+      return lines.join("\r\n");
+    }
+
+    function parseCsv(text) {
+      const records = [];
+      let record = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let index = 0; index < text.length; index++) {
+        const char = text[index];
+        const next = text[index + 1];
+
+        if (char === '"' && inQuotes && next === '"') {
+          field += '"';
+          index++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          record.push(field);
+          field = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") index++;
+          record.push(field);
+          if (record.some(value => value !== "")) records.push(record);
+          record = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+
+      record.push(field);
+      if (record.some(value => value !== "")) records.push(record);
+      return records;
+    }
+
+    function rowsFromCsv(text) {
+      const records = parseCsv(text);
+      if (!records.length) return [];
+
+      const header = records[0].map(value => value.trim());
+      const hasHeader = header.includes("Name") && columns.some(column => header.includes(column.label) || column.importLabels?.some(label => header.includes(label)));
+      const indexes = columns.map((column, index) => {
+        if (!hasHeader) return index;
+        const labels = [column.label, ...(column.importLabels ?? [])];
+        return labels.map(label => header.indexOf(label)).find(foundIndex => foundIndex >= 0) ?? -1;
+      });
+      const sourceIndex = hasHeader ? header.indexOf("Source Log") : -1;
+      const dataRecords = hasHeader ? records.slice(1) : records;
+
+      return dataRecords
+        .filter(record => record.some(value => value.trim() !== ""))
+        .map(record => {
+          const row = Object.fromEntries(columns.map((column, index) => {
+            const value = record[indexes[index]] ?? "";
+            return [column.key, value];
+          }));
+          row.sourceLog = sourceIndex >= 0 ? (record[sourceIndex] ?? "") : "";
+          return normalizeRow(row);
+        });
+    }
+
+    async function importCsvFile(file) {
+      if (!file) return;
+      const importedRows = rowsFromCsv(await file.text());
+      if (!importedRows.length) {
+        setStatus("No rows found in CSV.", "warn");
+        return;
+      }
+
+      if (importMode === "replace") {
+        rows = importedRows;
+        issues = [];
+      } else {
+        rows.push(...importedRows);
+      }
+
+      render();
+      setStatus(`${importedRows.length} row${importedRows.length === 1 ? "" : "s"} imported.`, "good");
+    }
+
+    async function copyRows(includeHeader) {
+      if (!rows.length) {
+        setStatus("No rows to copy.", "warn");
+        return;
+      }
+      await navigator.clipboard.writeText(toTsv(includeHeader));
+      setStatus(includeHeader ? "Copied table with headers." : "Copied rows only.", "good");
+    }
+
+    function downloadCsvFile() {
+      if (!rows.length) {
+        setStatus("No rows to download.", "warn");
+        return;
+      }
+      const blob = new Blob([toCsv()], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "fx-pml-log-results.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setStatus("CSV downloaded.", "good");
+    }
+
+    function openSource(index) {
+      const row = rows[index];
+      if (!row?.sourceLog) {
+        setStatus("No source log is saved for that row.", "warn");
+        return;
+      }
+      sourceSubtitle.textContent = row.name || `Row ${index + 1}`;
+      sourceText.value = row.sourceLog;
+      sourceModal.classList.add("open");
+      sourceText.focus();
+    }
+
+    function closeSource() {
+      sourceModal.classList.remove("open");
+    }
+
+    function setStatus(message, type) {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    }
+
+    function clearStatus() {
+      statusEl.textContent = "";
+      statusEl.className = "status";
+    }
+
+    document.getElementById("parseAppend").addEventListener("click", () => parseInput(false));
+    document.getElementById("parseReplace").addEventListener("click", () => parseInput(true));
+    document.getElementById("clearInput").addEventListener("click", () => {
+      input.value = "";
+      clearStatus();
+      saveState();
+      input.focus();
+    });
+    input.addEventListener("input", saveState);
+    table.addEventListener("click", event => {
+      const sourceButton = event.target.closest("[data-source-row]");
+      if (sourceButton) {
+        const index = Number(sourceButton.dataset.sourceRow);
+        if (!Number.isInteger(index)) return;
+        openSource(index);
+        return;
+      }
+
+      const moveButton = event.target.closest("[data-move-row]");
+      if (moveButton) {
+        const index = Number(moveButton.dataset.moveRow);
+        const direction = Number(moveButton.dataset.direction);
+        const nextIndex = index + direction;
+        if (!Number.isInteger(index) || !Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= rows.length) return;
+        [rows[index], rows[nextIndex]] = [rows[nextIndex], rows[index]];
+        issues = [];
+        render();
+        setStatus("Row moved.", "good");
+        return;
+      }
+
+      const button = event.target.closest("[data-remove-row]");
+      if (!button) return;
+      const index = Number(button.dataset.removeRow);
+      if (!Number.isInteger(index)) return;
+      rows.splice(index, 1);
+      issues = [];
+      render();
+      setStatus("Row removed.", "good");
+    });
+    table.addEventListener("input", event => {
+      const field = event.target.closest("[data-edit-row]");
+      if (!field) return;
+      const index = Number(field.dataset.editRow);
+      const key = field.dataset.editKey;
+      if (!Number.isInteger(index) || !rows[index] || !columns.some(column => column.key === key)) return;
+      rows[index][key] = isTextColumn(key) ? field.value : toNumberOrNull(field.value);
+      if (["liquidFraction", "vaporFraction", "totalMdotLbHr", "mdotFlashLbHr"].includes(key)) {
+        recalculateDerivedFields(rows[index]);
+      }
+      saveState();
+    });
+    table.addEventListener("change", event => {
+      const field = event.target.closest("[data-edit-row]");
+      if (!field) return;
+      const index = Number(field.dataset.editRow);
+      const key = field.dataset.editKey;
+      if (!Number.isInteger(index) || !rows[index]) return;
+      const raw = rows[index][key];
+      if (["liquidFraction", "vaporFraction", "totalMdotLbHr", "mdotFlashLbHr"].includes(key)) {
+        recalculateDerivedFields(rows[index]);
+        render();
+        setStatus("Calculated cells updated.", "good");
+        return;
+      }
+      if (typeof raw === "number") {
+        field.value = formatValue(raw);
+      }
+      setStatus("Cell updated.", "good");
+    });
+    document.getElementById("closeSource").addEventListener("click", closeSource);
+    sourceModal.addEventListener("click", event => {
+      if (event.target === sourceModal) closeSource();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && sourceModal.classList.contains("open")) closeSource();
+    });
+    document.getElementById("copySource").addEventListener("click", async () => {
+      if (!sourceText.value) {
+        setStatus("No source log to copy.", "warn");
+        return;
+      }
+      await navigator.clipboard.writeText(sourceText.value);
+      setStatus("Source log copied.", "good");
+    });
+    document.getElementById("copyTable").addEventListener("click", () => copyRows(true));
+    document.getElementById("copyNoHeader").addEventListener("click", () => copyRows(false));
+    document.getElementById("downloadCsv").addEventListener("click", downloadCsvFile);
+    document.getElementById("importAppend").addEventListener("click", () => {
+      importMode = "append";
+      csvInput.value = "";
+      csvInput.click();
+    });
+    document.getElementById("importReplace").addEventListener("click", () => {
+      importMode = "replace";
+      csvInput.value = "";
+      csvInput.click();
+    });
+    csvInput.addEventListener("change", () => importCsvFile(csvInput.files[0]));
+    document.getElementById("clearRows").addEventListener("click", () => {
+      rows = [];
+      issues = [];
+      render();
+      setStatus("Rows cleared.", "good");
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
