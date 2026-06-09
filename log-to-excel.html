@@ -67,7 +67,6 @@
 
     .paste-grid {
       display: grid;
-      grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.1fr);
       gap: 16px;
     }
 
@@ -85,7 +84,7 @@
 
     textarea {
       width: 100%;
-      min-height: 410px;
+      min-height: 260px;
       resize: vertical;
       border: 1px solid var(--line);
       border-radius: 6px;
@@ -95,6 +94,10 @@
       font-size: 12px;
       color: var(--ink);
       background: #fbfcff;
+    }
+
+    #customFields {
+      min-height: 86px;
     }
 
     textarea:focus,
@@ -109,6 +112,14 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 12px;
+    }
+
+    .table-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
     }
 
     button {
@@ -158,17 +169,32 @@
     }
 
     .table-wrap {
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: visible;
       border: 1px solid var(--line);
       border-radius: 6px;
-      max-height: 520px;
+    }
+
+    .top-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 16px;
+      margin-bottom: 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    .top-scroll-inner {
+      height: 1px;
     }
 
     table {
-      width: 100%;
-      min-width: 1180px;
+      width: max-content;
+      min-width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: var(--table-font-size, 13px);
+      table-layout: auto;
     }
 
     th,
@@ -179,6 +205,10 @@
       text-align: right;
       white-space: nowrap;
       background: #ffffff;
+      width: var(--table-column-width, 150px);
+      min-width: var(--table-column-width, 150px);
+      max-width: var(--table-column-width, 150px);
+      overflow: hidden;
     }
 
     th {
@@ -193,7 +223,9 @@
     th:first-child,
     td:first-child {
       text-align: left;
-      min-width: 250px;
+      width: var(--table-name-width, 190px);
+      min-width: var(--table-name-width, 190px);
+      max-width: var(--table-name-width, 190px);
     }
 
     th:first-child,
@@ -215,7 +247,9 @@
 
     th.actions,
     td.actions {
-      min-width: 196px;
+      width: 220px;
+      min-width: 220px;
+      max-width: 220px;
       text-align: center;
     }
 
@@ -233,7 +267,7 @@
 
     .cell-input {
       width: 100%;
-      min-width: 86px;
+      min-width: 0;
       border: 1px solid transparent;
       border-radius: 4px;
       background: transparent;
@@ -241,16 +275,82 @@
       font: inherit;
       text-align: right;
       padding: 4px 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     td:first-child .cell-input {
-      min-width: 230px;
+      min-width: 0;
       text-align: left;
     }
 
     .cell-input[data-edit-key="notes"] {
-      min-width: 220px;
+      min-width: 0;
       text-align: left;
+    }
+
+    .header-input,
+    .parser-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-align: inherit;
+      padding: 4px 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-tools {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      margin-bottom: 3px;
+    }
+
+    .col-tools button {
+      min-height: 22px;
+      min-width: 24px;
+      padding: 0 5px;
+      font-size: 11px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .control-group input {
+      width: 104px;
+    }
+
+    .parser-input {
+      font-weight: 500;
+      color: var(--muted);
+      background: #fbfcff;
+    }
+
+    .header-input:hover,
+    .parser-input:hover,
+    .header-input:focus,
+    .parser-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .parser-row th {
+      top: 34px;
+      background: #f7f9fc;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .cell-input:hover {
@@ -270,17 +370,6 @@
 
     tbody tr:hover td:first-child {
       background: #f8fbfd;
-    }
-
-    .empty {
-      min-height: 240px;
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      border: 1px dashed #b8c2d4;
-      border-radius: 6px;
-      text-align: center;
-      padding: 24px;
     }
 
     .issues {
@@ -356,13 +445,8 @@
         margin: 12px auto;
       }
 
-      header,
-      .paste-grid {
+      header {
         display: block;
-      }
-
-      .panel + .panel {
-        margin-top: 12px;
       }
 
       .status {
@@ -397,8 +481,15 @@
       </section>
 
       <section class="panel section">
-        <label>Excel output</label>
-        <div id="emptyState" class="empty">Parsed rows will appear here.</div>
+        <div class="table-top">
+          <div>
+            <div class="modal-title">Parsed sheet</div>
+            <div id="tableMeta" class="small"></div>
+          </div>
+        </div>
+        <div id="topScroll" class="top-scroll" hidden>
+          <div id="topScrollInner" class="top-scroll-inner"></div>
+        </div>
         <div id="tableWrap" class="table-wrap" hidden>
           <table id="resultTable">
             <thead></thead>
@@ -406,18 +497,56 @@
           </table>
         </div>
         <div class="toolbar">
-          <button class="primary" id="copyTable" type="button">Copy table</button>
-          <button id="copyNoHeader" type="button">Copy rows only</button>
-          <button id="downloadCsv" type="button">Download CSV</button>
-          <button id="importAppend" type="button">Import CSV</button>
-          <button id="importReplace" type="button">Replace from CSV</button>
+          <button class="primary" id="fileActions" type="button">Copy / CSV</button>
+          <button id="addCustomColumn" type="button">Add custom column</button>
+          <button id="editColumns" type="button">Edit columns</button>
+          <button id="showAllColumns" type="button">Show all columns</button>
+          <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; color: var(--ink);">
+            <input id="showParserRow" type="checkbox">
+            Show parser row
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; color: var(--ink);">
+            <input id="hideEmptyCustom" type="checkbox" checked>
+            Hide unmatched custom columns
+          </label>
+          <label class="control-group">
+            Font
+            <input id="fontSizeControl" type="range" min="10" max="15" step="1" value="13">
+          </label>
+          <label class="control-group">
+            Width
+            <input id="columnWidthControl" type="range" min="95" max="190" step="5" value="150">
+          </label>
           <button id="clearRows" type="button">Clear rows</button>
         </div>
+        <textarea id="customFields" hidden></textarea>
         <input id="csvInput" type="file" accept=".csv,text/csv" hidden>
         <div id="issues" class="issues"></div>
       </section>
     </div>
   </main>
+
+  <div id="fileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fileTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="fileTitle" class="modal-title">Copy and CSV</div>
+          <div class="small">Copy rows into Excel, export a CSV, or import a previously exported CSV.</div>
+        </div>
+        <button id="closeFileActions" type="button">Close</button>
+      </div>
+      <div class="toolbar" style="margin-top: 0;">
+        <button class="primary" id="copyTable" type="button">Copy table</button>
+        <button id="copyNoHeader" type="button">Copy rows only</button>
+        <button id="downloadCsv" type="button">Download CSV</button>
+        <button id="importAppend" type="button">Import CSV</button>
+        <button id="importReplace" type="button">Replace from CSV</button>
+      </div>
+      <div class="small">
+        Copy table includes headers. Rows only is useful when appending beneath headers already in Excel.
+      </div>
+    </div>
+  </div>
 
   <div id="sourceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
     <div class="modal">
@@ -436,7 +565,7 @@
   </div>
 
   <script>
-    const columns = [
+    const baseColumns = [
       { key: "name", label: "Name" },
       { key: "processTempF", label: "Process T (F)", importLabels: ["Input T (F)"] },
       { key: "processPressurePsig", label: "Process P (psig)", importLabels: ["Input P (psig)"] },
@@ -452,6 +581,17 @@
       { key: "mdotAerosolLbHr", label: "Mdot Aerosol (lb/hr)" },
       { key: "notes", label: "Notes", type: "text" }
     ];
+    baseColumns.forEach(column => {
+      column.defaultLabel = column.label;
+    });
+    let customFields = [];
+    let columns = [...baseColumns];
+    let labelOverrides = {};
+    let columnOrder = [];
+    let hiddenColumns = [];
+    let editColumnsMode = false;
+    let tableFontSize = 13;
+    let tableColumnWidth = 150;
 
     const numberPattern = "([-+]?\\d*\\.?\\d+(?:[Ee][-+]?\\d+)?)";
     const storageKey = "fxPmlLogToExcelState.v1";
@@ -460,12 +600,21 @@
     let importMode = "append";
 
     const input = document.getElementById("logInput");
+    const customFieldsInput = document.getElementById("customFields");
+    const hideEmptyCustomInput = document.getElementById("hideEmptyCustom");
+    const showParserRowInput = document.getElementById("showParserRow");
+    const editColumnsButton = document.getElementById("editColumns");
+    const fontSizeControl = document.getElementById("fontSizeControl");
+    const columnWidthControl = document.getElementById("columnWidthControl");
     const statusEl = document.getElementById("status");
-    const emptyState = document.getElementById("emptyState");
+    const tableMeta = document.getElementById("tableMeta");
     const tableWrap = document.getElementById("tableWrap");
+    const topScroll = document.getElementById("topScroll");
+    const topScrollInner = document.getElementById("topScrollInner");
     const table = document.getElementById("resultTable");
     const issuesEl = document.getElementById("issues");
     const csvInput = document.getElementById("csvInput");
+    const fileModal = document.getElementById("fileModal");
     const sourceModal = document.getElementById("sourceModal");
     const sourceSubtitle = document.getElementById("sourceSubtitle");
     const sourceText = document.getElementById("sourceText");
@@ -474,19 +623,190 @@
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
         input.value = typeof saved.input === "string" ? saved.input : "";
+        labelOverrides = typeof saved.labelOverrides === "object" && saved.labelOverrides ? saved.labelOverrides : {};
+        columnOrder = Array.isArray(saved.columnOrder) ? saved.columnOrder : [];
+        hiddenColumns = Array.isArray(saved.hiddenColumns) ? saved.hiddenColumns : [];
+        editColumnsMode = saved.editColumnsMode === true;
+        tableFontSize = Number(saved.tableFontSize) || 13;
+        tableColumnWidth = Number(saved.tableColumnWidth) || 150;
+        fontSizeControl.value = String(tableFontSize);
+        columnWidthControl.value = String(tableColumnWidth);
+        editColumnsButton.textContent = editColumnsMode ? "Done editing" : "Edit columns";
+        applyLabelOverrides();
+        customFieldsInput.value = typeof saved.customFields === "string" ? saved.customFields : "";
+        hideEmptyCustomInput.checked = saved.hideEmptyCustom !== false;
+        showParserRowInput.checked = saved.showParserRow === true;
+        applyCustomFields(false, false);
         rows = Array.isArray(saved.rows) ? saved.rows.map(normalizeRow) : [];
+        refreshCustomValuesFromSources();
       } catch {
         input.value = "";
+        labelOverrides = {};
+        columnOrder = [];
+        hiddenColumns = [];
+        editColumnsMode = false;
+        tableFontSize = 13;
+        tableColumnWidth = 150;
+        fontSizeControl.value = "13";
+        columnWidthControl.value = "150";
+        editColumnsButton.textContent = "Edit columns";
+        applyLabelOverrides();
+        customFieldsInput.value = "";
+        hideEmptyCustomInput.checked = true;
+        showParserRowInput.checked = false;
+        applyCustomFields(false, false);
         rows = [];
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ input: input.value, rows }));
+        localStorage.setItem(storageKey, JSON.stringify({
+          input: input.value,
+          labelOverrides,
+          columnOrder,
+          hiddenColumns,
+          editColumnsMode,
+          tableFontSize,
+          tableColumnWidth,
+          customFields: customFieldsInput.value,
+          hideEmptyCustom: hideEmptyCustomInput.checked,
+          showParserRow: showParserRowInput.checked,
+          rows
+        }));
       } catch {
         setStatus("Browser storage is full or unavailable.", "warn");
       }
+    }
+
+    function applyLabelOverrides() {
+      for (const column of baseColumns) {
+        column.label = labelOverrides[column.key] || column.defaultLabel;
+      }
+    }
+
+    function applyCustomFields(showStatus = true, shouldRender = true) {
+      customFields = customFieldsInput.value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map((line, index) => {
+          const parts = line.split("=");
+          const label = (parts[0] || "").trim();
+          const searchLabel = (parts.slice(1).join("=") || label).trim();
+          return {
+            key: `custom_${slugify(label || searchLabel || `field_${index + 1}`)}_${index}`,
+            label: label || searchLabel || `Field ${index + 1}`,
+            searchLabel,
+            type: "auto"
+          };
+      });
+      columns = [...baseColumns, ...customFields];
+      ensureColumnOrder();
+      rows = rows.map(normalizeRow);
+      refreshCustomValuesFromSources();
+      if (shouldRender) render();
+      if (showStatus) setStatus("Custom fields applied.", "good");
+    }
+
+    function syncCustomFieldsInput() {
+      customFieldsInput.value = customFields
+        .map(field => `${field.label} = ${field.searchLabel}`)
+        .join("\n");
+    }
+
+    function rebuildColumnsFromCustomFields() {
+      columns = [...baseColumns, ...customFields];
+      ensureColumnOrder();
+    }
+
+    function addCustomColumn() {
+      const index = customFields.length;
+      customFields.push({
+        key: `custom_field_${Date.now()}_${index}`,
+        label: `Custom ${index + 1}`,
+        searchLabel: "",
+        type: "auto"
+      });
+      syncCustomFieldsInput();
+      rebuildColumnsFromCustomFields();
+      hiddenColumns = hiddenColumns.filter(key => key !== customFields[index].key);
+      showParserRowInput.checked = true;
+      rows = rows.map(normalizeRow);
+      render();
+      setStatus("Custom column added. Type the log label in the parser row.", "good");
+    }
+
+    function removeCustomColumn(key) {
+      customFields = customFields.filter(field => field.key !== key);
+      for (const row of rows) {
+        delete row[key];
+        if (row.customFound) delete row.customFound[key];
+      }
+      syncCustomFieldsInput();
+      rebuildColumnsFromCustomFields();
+      render();
+      setStatus("Custom column removed.", "good");
+    }
+
+    function ensureColumnOrder() {
+      const keys = columns.map(column => column.key);
+      columnOrder = columnOrder.filter(key => keys.includes(key));
+      for (const key of keys) {
+        if (!columnOrder.includes(key)) columnOrder.push(key);
+      }
+      hiddenColumns = hiddenColumns.filter(key => keys.includes(key));
+    }
+
+    function orderedColumns() {
+      ensureColumnOrder();
+      const byKey = new Map(columns.map(column => [column.key, column]));
+      return columnOrder.map(key => byKey.get(key)).filter(Boolean);
+    }
+
+    function moveColumn(key, direction) {
+      ensureColumnOrder();
+      const visibleKeys = displayColumns().map(column => column.key);
+      const visibleIndex = visibleKeys.indexOf(key);
+      const swapKey = visibleKeys[visibleIndex + direction];
+      if (!swapKey) return;
+      const from = columnOrder.indexOf(key);
+      const to = columnOrder.indexOf(swapKey);
+      [columnOrder[from], columnOrder[to]] = [columnOrder[to], columnOrder[from]];
+      render();
+      setStatus("Column moved.", "good");
+    }
+
+    function hideColumn(key) {
+      if (!hiddenColumns.includes(key)) hiddenColumns.push(key);
+      render();
+      setStatus("Column hidden.", "good");
+    }
+
+    function showAllColumns() {
+      hiddenColumns = [];
+      render();
+      setStatus("All columns shown.", "good");
+    }
+
+    function refreshCustomValuesFromSources() {
+      for (const row of rows) {
+        row.customFound = row.customFound || {};
+        for (const field of customFields) {
+          if (!row.sourceLog || !field.searchLabel) {
+            row[field.key] = 0;
+            row.customFound[field.key] = false;
+            continue;
+          }
+          const customValue = extractCustomValue(row.sourceLog, field.searchLabel);
+          row[field.key] = customValue.value;
+          row.customFound[field.key] = customValue.found;
+        }
+      }
+    }
+
+    function slugify(value) {
+      return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "field";
     }
 
     function normalizeRow(row) {
@@ -496,7 +816,13 @@
           row?.[column.key] ??
           (column.key === "processTempF" ? row?.inputTempF : undefined) ??
           (column.key === "processPressurePsig" ? row?.inputPressurePsig : undefined);
-        normalized[column.key] = isTextColumn(column.key) ? (value ?? "") : (toNumberOrNull(value) ?? 0);
+        if (isTextColumn(column.key)) {
+          normalized[column.key] = value ?? "";
+        } else if (column.type === "auto") {
+          normalized[column.key] = normalizeAutoValue(value);
+        } else {
+          normalized[column.key] = toNumberOrNull(value) ?? 0;
+        }
       }
       const oldNameMatch = String(normalized.name).match(/^(.*) - ([-+]?\d*\.?\d+(?:[Ee][-+]?\d+)?) psig - (.*)$/i);
       if (oldNameMatch) {
@@ -506,6 +832,7 @@
         normalized.name = `${oldNameMatch[1]} - ${oldNameMatch[3]}`;
       }
       normalized.sourceLog = typeof row?.sourceLog === "string" ? row.sourceLog : "";
+      normalized.customFound = typeof row?.customFound === "object" && row.customFound ? row.customFound : {};
       return recalculateDerivedFields(normalized);
     }
 
@@ -517,6 +844,22 @@
 
     function isTextColumn(key) {
       return columns.some(column => column.key === key && (column.type === "text" || column.key === "name"));
+    }
+
+    function normalizeAutoValue(value) {
+      if (value === "" || value == null) return 0;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : String(value);
+    }
+
+    function displayColumns() {
+      let shown = orderedColumns().filter(column => !hiddenColumns.includes(column.key));
+      if (showParserRowInput.checked || !hideEmptyCustomInput.checked) return shown;
+      return shown.filter(column => column.type !== "auto" || customColumnHasData(column.key));
+    }
+
+    function customColumnHasData(key) {
+      return rows.some(row => row.customFound?.[key] || (row[key] !== 0 && row[key] !== "" && row[key] != null));
     }
 
     function recalculateDerivedFields(row) {
@@ -569,11 +912,25 @@
       return String(rounded);
     }
 
+    function escapeRegex(value) {
+      return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
     function getParentheticalLbPerSec(text, label) {
-      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = escapeRegex(label);
       const re = new RegExp(escaped + ":\\s*" + numberPattern + "\\s*kg\\/s\\s*\\(" + numberPattern + "\\s*lb\\/s\\)", "i");
       const match = text.match(re);
       return match ? Number(match[2]) : null;
+    }
+
+    function extractCustomValue(text, searchLabel) {
+      const escaped = escapeRegex(searchLabel);
+      const re = new RegExp("(?:^|\\n)[^\\n]*" + escaped + "\\s*:\\s*([^\\r\\n]+)", "i");
+      const match = text.match(re);
+      if (!match) return { found: false, value: 0 };
+      const raw = match[1].trim();
+      const numberMatch = raw.match(new RegExp(numberPattern));
+      return { found: true, value: numberMatch ? Number(numberMatch[1]) : raw };
     }
 
     function splitRuns(text) {
@@ -657,6 +1014,7 @@
         mdotFlashLbHr: lbSecToLbHr(flashLbSec),
         mdotAerosolLbHr: lbSecToLbHr(aerosolLbSec),
         notes: "",
+        customFound: {},
         sourceLog: text.trim()
       };
 
@@ -664,6 +1022,11 @@
         if (!isTextColumn(column.key) && (row[column.key] == null || Number.isNaN(row[column.key]))) {
           row[column.key] = 0;
         }
+      }
+      for (const field of customFields) {
+        const customValue = extractCustomValue(text, field.searchLabel);
+        row[field.key] = customValue.value;
+        row.customFound[field.key] = customValue.found;
       }
       recalculateDerivedFields(row);
 
@@ -697,18 +1060,46 @@
       }
 
       const newRows = runs.map((run, index) => parseRun(run, text, index));
-      rows.push(...newRows);
+      if (replace) {
+        rows = newRows;
+      } else {
+        rows.unshift(...newRows);
+      }
       render();
       setStatus(`${newRows.length} row${newRows.length === 1 ? "" : "s"} parsed.`, "good");
     }
 
     function render() {
-      table.querySelector("thead").innerHTML = `<tr>${columns.map(column => `<th>${column.label}</th>`).join("")}<th class="actions">Actions</th></tr>`;
+      const shownColumns = displayColumns();
+      document.documentElement.style.setProperty("--table-font-size", `${tableFontSize}px`);
+      const nameWidth = Math.max(150, tableColumnWidth + 40);
+      const actionsWidth = 220;
+      document.documentElement.style.setProperty("--table-column-width", `${tableColumnWidth}px`);
+      document.documentElement.style.setProperty("--table-name-width", `${nameWidth}px`);
+      const tableWidth = shownColumns.reduce((total, column) => total + (column.key === "name" ? nameWidth : tableColumnWidth), actionsWidth);
+      table.style.width = `${tableWidth}px`;
+      table.style.minWidth = `${tableWidth}px`;
+      topScrollInner.style.width = `${tableWidth}px`;
+      const headerCells = shownColumns.map((column, columnIndex) => {
+        const tools = editColumnsMode ? `<div class="col-tools">
+          <button data-move-column="${column.key}" data-direction="-1" type="button" ${columnIndex === 0 ? "disabled" : ""} title="Move column left">&lt;</button>
+          <button data-move-column="${column.key}" data-direction="1" type="button" ${columnIndex === shownColumns.length - 1 ? "disabled" : ""} title="Move column right">&gt;</button>
+          <button data-hide-column="${column.key}" type="button" title="Hide column">Hide</button>
+        </div>` : "";
+        return `<th>${tools}<input class="header-input" data-column-label="${column.key}" value="${escapeHtml(column.label)}" title="${escapeHtml(column.label)}" aria-label="Column name"></th>`;
+      }).join("");
+      const parserCells = shownColumns.map(column => {
+        if (column.type === "auto") {
+          return `<th><input class="parser-input" data-custom-search="${column.key}" value="${escapeHtml(column.searchLabel)}" placeholder="Log label to find" aria-label="Log label for ${escapeHtml(column.label)}"></th>`;
+        }
+        return `<th></th>`;
+      }).join("");
+      table.querySelector("thead").innerHTML = `<tr>${headerCells}<th class="actions">Actions</th></tr>${showParserRowInput.checked ? `<tr class="parser-row">${parserCells}<th class="actions">Parser labels</th></tr>` : ""}`;
       table.querySelector("tbody").innerHTML = rows.map((row, index) => {
-        return `<tr>${columns.map(column => {
+        return `<tr>${shownColumns.map(column => {
           const raw = row[column.key];
           const value = typeof raw === "number" ? formatValue(raw) : raw;
-          return `<td><input class="cell-input" data-edit-row="${index}" data-edit-key="${column.key}" value="${escapeHtml(value ?? "")}" aria-label="${escapeHtml(column.label)}"></td>`;
+          return `<td><input class="cell-input" data-edit-row="${index}" data-edit-key="${column.key}" value="${escapeHtml(value ?? "")}" title="${escapeHtml(value ?? "")}" aria-label="${escapeHtml(column.label)}"></td>`;
         }).join("")}<td class="actions">
           <button class="icon" data-move-row="${index}" data-direction="-1" type="button" ${index === 0 ? "disabled" : ""} title="Move row up">Up</button>
           <button class="icon" data-move-row="${index}" data-direction="1" type="button" ${index === rows.length - 1 ? "disabled" : ""} title="Move row down">Down</button>
@@ -717,8 +1108,13 @@
         </td></tr>`;
       }).join("");
 
-      emptyState.hidden = rows.length > 0;
-      tableWrap.hidden = rows.length === 0;
+      tableWrap.hidden = false;
+      topScroll.hidden = false;
+      const hiddenCount = hiddenColumns.length;
+      const hiddenText = hiddenCount ? ` ${hiddenCount} hidden column${hiddenCount === 1 ? "" : "s"} excluded from copy/CSV; use Show all columns to unhide.` : " Hidden columns are excluded from copy/CSV.";
+      tableMeta.textContent = rows.length
+        ? `${rows.length} row${rows.length === 1 ? "" : "s"} ready. Scroll left/right for more columns.${hiddenText}`
+        : `No rows yet. Paste logs above, then parse them into this sheet.${hiddenText}`;
       renderIssues();
       saveState();
     }
@@ -742,10 +1138,11 @@
     }
 
     function toTsv(includeHeader) {
+      const shownColumns = displayColumns();
       const lines = [];
-      if (includeHeader) lines.push(columns.map(column => column.label).join("\t"));
+      if (includeHeader) lines.push(shownColumns.map(column => column.label).join("\t"));
       for (const row of rows) {
-        lines.push(columns.map(column => {
+        lines.push(shownColumns.map(column => {
           const raw = row[column.key];
           return typeof raw === "number"
             ? formatValue(raw)
@@ -756,10 +1153,11 @@
     }
 
     function toCsv() {
+      const shownColumns = displayColumns();
       const csvEscape = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
-      const lines = [[...columns.map(column => column.label), "Source Log"].map(csvEscape).join(",")];
+      const lines = [[...shownColumns.map(column => column.label), "Source Log"].map(csvEscape).join(",")];
       for (const row of rows) {
-        const values = columns.map(column => {
+        const values = shownColumns.map(column => {
           const raw = row[column.key];
           const value = typeof raw === "number"
             ? formatValue(raw)
@@ -811,10 +1209,10 @@
       if (!records.length) return [];
 
       const header = records[0].map(value => value.trim());
-      const hasHeader = header.includes("Name") && columns.some(column => header.includes(column.label) || column.importLabels?.some(label => header.includes(label)));
+      const hasHeader = header.includes("Name") || columns.some(column => columnHeaderLabels(column).some(label => header.includes(label)));
       const indexes = columns.map((column, index) => {
         if (!hasHeader) return index;
-        const labels = [column.label, ...(column.importLabels ?? [])];
+        const labels = columnHeaderLabels(column);
         return labels.map(label => header.indexOf(label)).find(foundIndex => foundIndex >= 0) ?? -1;
       });
       const sourceIndex = hasHeader ? header.indexOf("Source Log") : -1;
@@ -828,8 +1226,13 @@
             return [column.key, value];
           }));
           row.sourceLog = sourceIndex >= 0 ? (record[sourceIndex] ?? "") : "";
+          row.customFound = Object.fromEntries(customFields.map(field => [field.key, record[indexes[columns.indexOf(field)]] !== undefined && record[indexes[columns.indexOf(field)]] !== ""]));
           return normalizeRow(row);
         });
+    }
+
+    function columnHeaderLabels(column) {
+      return [column.label, column.defaultLabel, ...(column.importLabels ?? [])].filter(Boolean);
     }
 
     async function importCsvFile(file) {
@@ -877,6 +1280,14 @@
       setStatus("CSV downloaded.", "good");
     }
 
+    function openFileActions() {
+      fileModal.classList.add("open");
+    }
+
+    function closeFileActions() {
+      fileModal.classList.remove("open");
+    }
+
     function openSource(index) {
       const row = rows[index];
       if (!row?.sourceLog) {
@@ -912,7 +1323,51 @@
       input.focus();
     });
     input.addEventListener("input", saveState);
+    hideEmptyCustomInput.addEventListener("change", () => {
+      render();
+      setStatus(hideEmptyCustomInput.checked ? "Empty custom columns hidden." : "All custom columns shown.", "good");
+    });
+    showParserRowInput.addEventListener("change", () => {
+      render();
+      setStatus(showParserRowInput.checked ? "Parser row shown." : "Parser row hidden.", "good");
+    });
+    document.getElementById("addCustomColumn").addEventListener("click", addCustomColumn);
+    editColumnsButton.addEventListener("click", () => {
+      editColumnsMode = !editColumnsMode;
+      editColumnsButton.textContent = editColumnsMode ? "Done editing" : "Edit columns";
+      render();
+      setStatus(editColumnsMode ? "Column edit tools shown." : "Column edit tools hidden.", "good");
+    });
+    document.getElementById("showAllColumns").addEventListener("click", showAllColumns);
+    fontSizeControl.addEventListener("input", () => {
+      tableFontSize = Number(fontSizeControl.value) || 13;
+      render();
+      setStatus(`Table font set to ${tableFontSize}px.`, "good");
+    });
+    columnWidthControl.addEventListener("input", () => {
+      tableColumnWidth = Number(columnWidthControl.value) || 150;
+      render();
+      setStatus(`Column width set to ${tableColumnWidth}px.`, "good");
+    });
+    topScroll.addEventListener("scroll", () => {
+      if (tableWrap.scrollLeft !== topScroll.scrollLeft) tableWrap.scrollLeft = topScroll.scrollLeft;
+    });
+    tableWrap.addEventListener("scroll", () => {
+      if (topScroll.scrollLeft !== tableWrap.scrollLeft) topScroll.scrollLeft = tableWrap.scrollLeft;
+    });
     table.addEventListener("click", event => {
+      const columnMoveButton = event.target.closest("[data-move-column]");
+      if (columnMoveButton) {
+        moveColumn(columnMoveButton.dataset.moveColumn, Number(columnMoveButton.dataset.direction));
+        return;
+      }
+
+      const hideColumnButton = event.target.closest("[data-hide-column]");
+      if (hideColumnButton) {
+        hideColumn(hideColumnButton.dataset.hideColumn);
+        return;
+      }
+
       const sourceButton = event.target.closest("[data-source-row]");
       if (sourceButton) {
         const index = Number(sourceButton.dataset.sourceRow);
@@ -944,12 +1399,49 @@
       setStatus("Row removed.", "good");
     });
     table.addEventListener("input", event => {
+      const labelField = event.target.closest("[data-column-label]");
+      if (labelField) {
+        const key = labelField.dataset.columnLabel;
+        const column = columns.find(candidate => candidate.key === key);
+        if (!column) return;
+        column.label = labelField.value || column.defaultLabel || "Column";
+        if (column.type === "auto") {
+          syncCustomFieldsInput();
+        } else {
+          labelOverrides[key] = column.label;
+        }
+        saveState();
+        return;
+      }
+
+      const searchField = event.target.closest("[data-custom-search]");
+      if (searchField) {
+        const field = customFields.find(candidate => candidate.key === searchField.dataset.customSearch);
+        if (!field) return;
+        field.searchLabel = searchField.value;
+        syncCustomFieldsInput();
+        refreshCustomValuesFromSources();
+        saveState();
+      }
+    });
+    table.addEventListener("change", event => {
+      const customField = event.target.closest("[data-column-label], [data-custom-search]");
+      if (!customField) return;
+      render();
+      setStatus(customField.matches("[data-custom-search]") ? "Custom parser updated across saved rows." : "Column name updated.", "good");
+    });
+    table.addEventListener("input", event => {
       const field = event.target.closest("[data-edit-row]");
       if (!field) return;
       const index = Number(field.dataset.editRow);
       const key = field.dataset.editKey;
       if (!Number.isInteger(index) || !rows[index] || !columns.some(column => column.key === key)) return;
-      rows[index][key] = isTextColumn(key) ? field.value : toNumberOrNull(field.value);
+      const column = columns.find(candidate => candidate.key === key);
+      rows[index][key] = isTextColumn(key) ? field.value : column?.type === "auto" ? normalizeAutoValue(field.value) : toNumberOrNull(field.value);
+      if (column?.type === "auto") {
+        rows[index].customFound = rows[index].customFound || {};
+        rows[index].customFound[key] = true;
+      }
       if (["liquidFraction", "vaporFraction", "totalMdotLbHr", "mdotFlashLbHr"].includes(key)) {
         recalculateDerivedFields(rows[index]);
       }
@@ -979,6 +1471,7 @@
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && sourceModal.classList.contains("open")) closeSource();
+      if (event.key === "Escape" && fileModal.classList.contains("open")) closeFileActions();
     });
     document.getElementById("copySource").addEventListener("click", async () => {
       if (!sourceText.value) {
@@ -987,6 +1480,11 @@
       }
       await navigator.clipboard.writeText(sourceText.value);
       setStatus("Source log copied.", "good");
+    });
+    document.getElementById("fileActions").addEventListener("click", openFileActions);
+    document.getElementById("closeFileActions").addEventListener("click", closeFileActions);
+    fileModal.addEventListener("click", event => {
+      if (event.target === fileModal) closeFileActions();
     });
     document.getElementById("copyTable").addEventListener("click", () => copyRows(true));
     document.getElementById("copyNoHeader").addEventListener("click", () => copyRows(false));
